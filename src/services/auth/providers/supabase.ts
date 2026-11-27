@@ -4,6 +4,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
+import { signInWithDevicePasskey, setUpPasskey, signOutOrLock } from '@/utils/passkeySession';
 import type { 
   AuthAdapter, 
   AuthSession, 
@@ -52,7 +53,7 @@ export class SupabaseAuthAdapter implements AuthAdapter {
 
   async signOut(): Promise<void> {
     this.cachedRoles.clear();
-    await supabase.auth.signOut();
+    await signOutOrLock();
   }
 
   onAuthStateChange(callback: (session: AuthSession | null, rolesLoaded: boolean) => void): () => void {
@@ -173,20 +174,14 @@ export class SupabaseAuthAdapter implements AuthAdapter {
   }
 
   async signInWithPasskey(): Promise<SignInResult> {
-    // WebAuthn implementation would go here
-    // For now, return not supported
-    return { 
-      success: false, 
-      error: 'Passkey authentication not yet configured. Please use email or phone.',
-    };
+    const res = await signInWithDevicePasskey();
+    if (!res.success) return { success: false, error: res.error };
+    const session = await this.getSession();
+    return { success: true, session: session || undefined };
   }
 
   async registerPasskey(): Promise<{ success: boolean; error?: string }> {
-    // WebAuthn registration would go here
-    return { 
-      success: false, 
-      error: 'Passkey registration not yet configured.',
-    };
+    return setUpPasskey();
   }
 
   async getUserRoles(userId: string): Promise<AppRole[]> {

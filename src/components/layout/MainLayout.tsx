@@ -7,6 +7,7 @@ import { AppSidebar } from './AppSidebar';
 import { ViewAsToggle } from './ViewAsToggle';
 import { PreviewBanner } from './PreviewBanner';
 import { useProfile } from '@/contexts/ProfileContext';
+import { PasskeySetupPrompt } from '@/components/auth/PasskeySetupPrompt';
 import { UserRound } from 'lucide-react';
 const idealLogo = '/Ideal-logo.png';
 
@@ -22,6 +23,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     <SidebarProvider>
       <div className="h-screen overflow-hidden flex w-full flex-col">
         <PreviewBanner />
+        <PasskeySetupPrompt />
         <div className="flex flex-1 min-h-0">
           <AppSidebar />
         <div className="flex-1 flex flex-col min-h-0">

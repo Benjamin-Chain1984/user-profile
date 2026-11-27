@@ -2,6 +2,7 @@
  * Auth Page - Login and Signup
  */
 
+import { hasPasskeyOnDevice, passkeyOwnerName, removePasskey } from '@/utils/passkeySession';
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { z } from 'zod';
@@ -74,7 +75,7 @@ export default function AuthPage() {
     '/dashboard';
 
   useEffect(() => {
-    setPasskeySupported(authService.isPasskeySupported());
+    setPasskeySupported(authService.isPasskeySupported() && hasPasskeyOnDevice());
   }, []);
 
   // Redirect if already authenticated
@@ -312,8 +313,17 @@ export default function AuthPage() {
                 disabled={isSubmitting}
               >
                 <KeyRound className="w-4 h-4 mr-2" />
-                Sign in with Passkey
+                Sign in with Passkey{passkeyOwnerName() ? ` (${passkeyOwnerName()})` : ''}
               </Button>
+            )}
+            {passkeySupported && (
+              <button
+                type="button"
+                className="w-full text-xs text-muted-foreground underline"
+                onClick={() => { removePasskey(); setPasskeySupported(false); }}
+              >
+                Remove passkey from this device
+              </button>
             )}
 
             {authMode === 'email' && (
